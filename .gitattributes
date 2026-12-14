@@ -1,0 +1,3 @@
+# Finales de línea LF en el repositorio (los scripts se ejecutan en Linux: Docker y la EC2)
+* text=auto eol=lf
+*.pdf binary

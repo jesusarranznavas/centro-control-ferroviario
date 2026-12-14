@@ -1,0 +1,23 @@
+#!/bin/bash
+# al crear la instancia: instala docker, clona el repo y lo arranca
+set -euxo pipefail
+apt-get update
+apt-get install -y ca-certificates curl git
+curl -fsSL https://get.docker.com | sh
+
+git clone ${repo_url} /opt/ccf
+cd /opt/ccf
+cp .env.example .env
+sed -i "s|^DATA_MODE=.*|DATA_MODE=${data_mode}|" .env
+sed -i "s|^OLLAMA_HOST=.*|OLLAMA_HOST=http://ollama:11434|" .env
+sed -i "s|^OLLAMA_MODEL=.*|OLLAMA_MODEL=${ollama_model}|" .env
+sed -i "s|^POSTGRES_PASSWORD=.*|POSTGRES_PASSWORD=${postgres_password}|" .env
+sed -i "s|^GRAFANA_PASSWORD=.*|GRAFANA_PASSWORD=${grafana_password}|" .env
+chmod 600 .env
+
+# ollama antes que el resto para tener los modelos al indexar
+docker compose --profile ollama up -d ollama
+sleep 10
+docker compose exec -T ollama ollama pull ${ollama_model}
+docker compose exec -T ollama ollama pull bge-m3
+docker compose --profile ollama up -d --build

@@ -1,0 +1,32 @@
+# alertas del propio sistema (no de los trenes), se ven en Prometheus > Alerts
+groups:
+  - name: ccf-sistema
+    rules:
+      - alert: DatosDesactualizados
+        expr: time() - max(ccf_data_last_success_timestamp) > 600
+        for: 2m
+        labels: {severity: warning}
+        annotations:
+          summary: "Más de 10 minutos sin una ingesta correcta"
+          description: "El panel puede estar mostrando datos antiguos. Revisa el worker y las fuentes."
+
+      - alert: ErroresApi
+        expr: sum(rate(ccf_http_requests_total{status=~"5.."}[5m])) / clamp_min(sum(rate(ccf_http_requests_total[5m])), 1e-9) > 0.05
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "Más del 5 % de las peticiones a la API fallan"
+
+      - alert: LlmLento
+        expr: histogram_quantile(0.95, sum by (le) (rate(ccf_llm_latency_seconds_bucket{purpose="chat"}[15m]))) > 60
+        for: 10m
+        labels: {severity: info}
+        annotations:
+          summary: "El p95 de latencia del LLM supera los 60 s"
+          description: "Considera un modelo más pequeño o más recursos para Ollama."
+
+      - alert: FuenteConErrores
+        expr: sum by (source) (increase(ccf_ingest_runs_total{status="error"}[15m])) >= 3
+        labels: {severity: warning}
+        annotations:
+          summary: "La fuente {{ $labels.source }} ha fallado 3 o más veces en 15 minutos"

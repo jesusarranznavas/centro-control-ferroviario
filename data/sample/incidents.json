@@ -1,0 +1,28 @@
+{
+ "synthetic": true,
+ "incidents": [
+  {
+   "id": "SAMPLE-ADIF-001",
+   "title": "Incidencia en la infraestructura entre Ciudad Real y Puertollano",
+   "description": "Avería en las instalaciones de seguridad. Los trenes de alta velocidad entre Madrid y Andalucía circulan con limitación temporal de velocidad. Se prevén retrasos.",
+   "type": "infraestructura",
+   "stations": [
+    "Ciudad Real",
+    "Puertollano"
+   ],
+   "start": null
+  },
+  {
+   "id": "SAMPLE-CERC-002",
+   "title": "Obras en Villalba: servicio por vía única en horario nocturno",
+   "description": "Durante la noche los trenes de la línea C10 circularán por vía única entre Villalba y Torrelodones.",
+   "kind": "single",
+   "lines": [
+    "C10"
+   ],
+   "stations": [
+    "Villalba"
+   ]
+  }
+ ]
+}

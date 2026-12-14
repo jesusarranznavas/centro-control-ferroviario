@@ -1,0 +1,38 @@
+[client]
+toolbarMode = "minimal"
+
+# Dos temas: Streamlit usa el del sistema operativo salvo que se elija otro con el botón de la cabecera.
+[theme]
+baseRadius = "2px"
+showWidgetBorder = true
+
+[theme.light]
+base = "light"
+primaryColor = "#1D3557"
+backgroundColor = "#EFEEEA"
+secondaryBackgroundColor = "#E4E2DC"
+textColor = "#121417"
+borderColor = "#CFCDC6"
+redColor = "#C8102E"
+orangeColor = "#E35205"
+yellowColor = "#C98F00"
+grayColor = "#6B7078"
+blueColor = "#1F4E9C"
+greenColor = "#2F6B3A"
+
+[theme.dark]
+base = "dark"
+primaryColor = "#9DBBE6"
+backgroundColor = "#101317"
+secondaryBackgroundColor = "#1A1E24"
+textColor = "#E8E8E3"
+borderColor = "#2C2F34"
+redColor = "#FF4D5E"
+orangeColor = "#FF7A33"
+yellowColor = "#E3B341"
+grayColor = "#8E949C"
+blueColor = "#7AA2E3"
+greenColor = "#7FBF8A"
+
+[browser]
+gatherUsageStats = false

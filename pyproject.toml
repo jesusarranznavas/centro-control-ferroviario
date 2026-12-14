@@ -1,0 +1,61 @@
+[project]
+name = "centro-control-ferroviario"
+version = "0.1.0"
+description = "Centro de control de la red ferroviaria con agentes de IA"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    # Datos
+    "httpx>=0.27",
+    "pandas>=2.2",
+    "pandera>=0.20",
+    "sqlalchemy>=2.0",
+    "psycopg[binary]>=3.2",
+    "pydantic>=2.7",
+    "pydantic-settings>=2.3",
+    # IA: agentes y RAG
+    "langchain>=1.0",
+    "langchain-core>=1.0",
+    "langchain-ollama>=1.0",
+    "chromadb>=1.0",
+    "pypdf>=5.0",
+    # Servicio, UI y monitorización
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "streamlit>=1.40",
+    "pydeck>=0.9",
+    "prometheus-client>=0.20",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "respx>=0.21",
+    "ruff>=0.6",
+]
+
+[project.scripts]
+ccf-worker = "ccf.ingest.worker:main"
+ccf-index = "ccf.rag.index:main"
+ccf-record = "ccf.ingest.record:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ccf"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+ignore = ["E501"]

@@ -1,0 +1,79 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Lint y tests
+    runs-on: ubuntu-latest
+    env:
+      DATA_MODE: offline
+      EMBED_BACKEND: hash  # sin descargar modelos en CI
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Instalar dependencias (versiones fijadas en uv.lock)
+        run: uv sync --frozen --python 3.12
+      - name: Lint (ruff)
+        run: uv run ruff check src tests scripts
+      - name: Tests (pytest)
+        run: uv run pytest -q
+      - name: Prueba de humo del pipeline offline
+        run: |
+          uv run python scripts/seed_history.py
+          uv run python -m ccf.ingest.worker --once
+          uv run python -m ccf.rag.index
+
+  infra:
+    name: Terraform (formato y validación, sin desplegar)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infra/terraform
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - name: Formato
+        run: terraform fmt -check -diff
+      - name: Init sin backend (no necesita credenciales de AWS)
+        run: terraform init -backend=false -input=false
+      - name: Validar
+        run: terraform validate
+
+  docker:
+    name: Imagen Docker
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Nombre de la imagen (GHCR exige minúsculas)
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+      - name: Login en GitHub Container Registry
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Construir (y publicar solo en main)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+          tags: ${{ env.IMAGE }}:latest,${{ env.IMAGE }}:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Validar docker-compose
+        run: cp .env.example .env && docker compose config -q

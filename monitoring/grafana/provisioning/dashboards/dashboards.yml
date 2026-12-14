@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: ccf
+    folder: "Centro de control"
+    type: file
+    options:
+      path: /var/lib/grafana/dashboards

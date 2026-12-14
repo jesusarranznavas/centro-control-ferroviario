@@ -1,0 +1,22 @@
+# Entornos y cachés
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+
+# Secretos y configuración local
+.env
+
+# Datos generados en local
+data/ccf.db
+data/chroma/
+
+# Terraform
+infra/terraform/.terraform/
+infra/terraform/*.tfstate*
+infra/terraform/terraform.tfvars
+
+# Ajustes personales del editor
+.vscode/
