@@ -108,11 +108,12 @@ def detect_anomalous_delays(current: pd.DataFrame, previous: pd.DataFrame, per_t
         before = prev_delay.get(row.train_id)
         trend = None if before is None else round(float(row.delay_min - before), 1)
         day = pd.Timestamp(row.snapshot_ts).date().isoformat()
+        route = " → ".join(s for s in (row.origin, row.destination) if s)
         alerts.append({
             "alert_id": _id("retraso", row.train_code, day),
             "kind": "retraso_anomalo",
             "severity": severity_for_delay(row.delay_min, t),
-            "title": f"{row.product or 'Tren'} {row.train_code} ({row.origin} → {row.destination}): "
+            "title": f"{row.product or 'Tren'} {row.train_code}{f' ({route})' if route else ''}: "
                      f"{int(row.delay_min)} min de retraso",
             "train_codes": [row.train_code],
             "details": {
@@ -298,6 +299,11 @@ def detect_all(current: pd.DataFrame, previous: pd.DataFrame, history: pd.DataFr
     t = t or Thresholds()
     if current.empty:
         return []
+    # Un texto que falta llega como NaN, y NaN no se puede guardar en una columna JSON de Postgres.
+    current = current.copy()
+    for col in ("product", "line", "origin", "destination", "next_station"):
+        if col in current:
+            current[col] = current[col].astype(object).where(current[col].notna(), None)
     snapshot = pd.to_datetime(current["snapshot_ts"], utc=True).min()
     per_train, per_product = build_baseline(history, exclude_after=snapshot - pd.Timedelta(minutes=30))
     grouped = detect_incident_impact(current, incidents, t) + detect_propagation(current, previous, t)

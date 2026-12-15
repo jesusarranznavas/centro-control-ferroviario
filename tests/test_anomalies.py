@@ -1,3 +1,5 @@
+import json
+
 import pandas as pd
 
 from ccf.anomalies.detector import (
@@ -40,6 +42,13 @@ def test_no_history_uses_absolute_threshold():
     alerts = detect_anomalous_delays(current, EMPTY, per_train, per_product, T)
     assert [a["train_codes"][0] for a in alerts] == ["Y"]
     assert alerts[0]["severity"] == "alta"
+
+
+def test_missing_destination_gives_valid_json():
+    rows = [train("D", 80, destination=float("nan")), train("E", 5)]
+    alerts = detect_all(frame(rows), EMPTY, frame([]), [], T)
+    json.dumps(alerts, allow_nan=False, default=str)
+    assert alerts[0]["title"] == "AVE D (Madrid-Puerta de Atocha): 80 min de retraso"
 
 
 def test_critical_delay_always_alerts():

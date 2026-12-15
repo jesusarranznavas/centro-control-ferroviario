@@ -66,6 +66,7 @@ services:
               "--server.headless", "true", "--browser.gatherUsageStats", "false"]
     environment:
       API_URL: http://api:8000
+      API_PUBLIC_URL: http://localhost:8000
       GRAFANA_URL: http://localhost:3000
       PROMETHEUS_URL: http://localhost:9090
       PYTHONPATH: /app/src

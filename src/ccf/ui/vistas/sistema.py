@@ -62,12 +62,14 @@ else:
 
 grafana = os.getenv("GRAFANA_URL", "http://localhost:3000")
 prom = os.getenv("PROMETHEUS_URL", "http://localhost:9090")
+# En Docker API_URL es la dirección interna (http://api:8000), que el navegador no puede abrir.
+api = os.getenv("API_PUBLIC_URL", client.API_URL)
 theme.section("Monitorización", "Se abre en una pestaña nueva")
 links = [
     ("Grafana", "Paneles del sistema y del dato de la red", grafana),
     ("Prometheus", "Consulta directa de las métricas", prom),
-    ("Métricas de la API", "Formato de exposición de Prometheus", f"{client.API_URL}/metrics"),
-    ("Documentación de la API", "OpenAPI interactiva de FastAPI", f"{client.API_URL}/docs"),
+    ("Métricas de la API", "Formato de exposición de Prometheus", f"{api}/metrics"),
+    ("Documentación de la API", "OpenAPI interactiva de FastAPI", f"{api}/docs"),
 ]
 st.html('<div class="links">' + "".join(
     f'<a href="{esc(url)}" target="_blank" rel="noopener"><span><b>{esc(t)}</b> · {esc(d)}</span>'
