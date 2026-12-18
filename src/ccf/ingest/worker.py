@@ -54,8 +54,8 @@ def main() -> None:
     start_http_server(settings.worker_metrics_port)
     signal.signal(signal.SIGTERM, _stop)
     signal.signal(signal.SIGINT, _stop)
-    last_incidents = 0.0
-    last_purge = 0.0
+    last_incidents = float("-inf")
+    last_purge = float("-inf")
     while _running:
         cycle_start = time.monotonic()
         due_incidents = cycle_start - last_incidents >= settings.incidents_interval_s
